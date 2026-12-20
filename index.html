@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guida a MedAI</title>
+<meta name="description" content="Manuale d'uso di MedAI: caricare i referti di laboratorio, controllarne i valori e seguirli nel tempo. Con le scelte fatte per la privacy.">
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bg: #fbfbfa; --surface: #ffffff; --text: #1d2125; --muted: #5b636b;
+    --border: #e3e5e8; --accent: #0f6e6e; --accent-soft: #e6f2f1;
+    --warn-bg: #fdf6e7; --warn-border: #e9c979; --code: #f1f2f4;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121416; --surface: #1a1d20; --text: #e6e8ea; --muted: #a0a7ae;
+      --border: #2c3136; --accent: #5cc3bd; --accent-soft: #19302f;
+      --warn-bg: #2b2516; --warn-border: #7a6431; --code: #23272b;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  a { color: var(--accent); text-underline-offset: 2px; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 760px); gap: 56px; max-width: 1100px; margin: 0 auto; padding: 48px 24px 96px; }
+  nav.toc { position: sticky; top: 32px; align-self: start; font-size: 14px; }
+  nav.toc .brand { font-weight: 650; font-size: 17px; margin-bottom: 16px; display: block; color: var(--text); text-decoration: none; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; }
+  nav.toc li { margin: 2px 0; }
+  nav.toc a { display: block; padding: 4px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+  nav.toc a:hover { background: var(--accent-soft); color: var(--text); }
+  header h1 { font-size: 34px; line-height: 1.2; margin: 0 0 12px; letter-spacing: -0.01em; }
+  header .lead { font-size: 18px; color: var(--muted); margin: 0 0 8px; }
+  header .meta { font-size: 13px; color: var(--muted); }
+  section { border-top: 1px solid var(--border); padding-top: 32px; margin-top: 40px; }
+  h2 { font-size: 24px; line-height: 1.3; margin: 0 0 12px; }
+  h3 { font-size: 17px; margin: 28px 0 8px; }
+  p, ul, ol { margin: 0 0 14px; }
+  li { margin: 4px 0; }
+  .steps { counter-reset: step; list-style: none; padding: 0; }
+  .steps > li { counter-increment: step; position: relative; padding-left: 40px; margin: 12px 0; }
+  .steps > li::before {
+    content: counter(step); position: absolute; left: 0; top: 1px; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--accent-soft); color: var(--accent); font-weight: 650; font-size: 14px;
+    display: grid; place-items: center;
+  }
+  .ui { font-weight: 600; }
+  kbd, code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; background: var(--code); padding: 1px 6px; border-radius: 4px; }
+  .note { background: var(--accent-soft); border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; }
+  .warn { background: var(--warn-bg); border: 1px solid var(--warn-border); border-radius: var(--radius); padding: 14px 18px; margin: 18px 0; }
+  .note p:last-child, .warn p:last-child { margin-bottom: 0; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); vertical-align: 2px; margin-left: 6px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0 18px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); font-size: 13px; }
+  .privacy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 16px 0 22px; }
+  .privacy-grid div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; font-size: 15px; }
+  .privacy-grid strong { display: block; margin-bottom: 4px; }
+  footer { margin-top: 56px; font-size: 13px; color: var(--muted); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
+    nav.toc { position: static; border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; background: var(--surface); }
+    header h1 { font-size: 28px; }
+  }
+  @media print {
+    nav.toc { display: none; }
+    .layout { display: block; padding: 0; }
+    a { color: inherit; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <nav class="toc" aria-label="Indice">
+    <a class="brand" href="#top">Guida a MedAI</a>
+    <ol>
+      <li><a href="#cose">Cos'è MedAI</a></li>
+      <li><a href="#account">Creare l'account</a></li>
+      <li><a href="#chiave">Configurare l'AI</a></li>
+      <li><a href="#caricare">Caricare un referto</a></li>
+      <li><a href="#referti">Consultare i referti</a></li>
+      <li><a href="#confronto">Confrontare due referti</a></li>
+      <li><a href="#grafici">Grafici nel tempo</a></li>
+      <li><a href="#panoramica">La panoramica</a></li>
+      <li><a href="#appuntamenti">Appuntamenti</a></li>
+      <li><a href="#analisi">Analisi AI</a></li>
+      <li><a href="#parametri">Parametri non riconosciuti</a></li>
+      <li><a href="#dati">I tuoi dati</a></li>
+      <li><a href="#privacy">Privacy: le scelte fatte</a></li>
+      <li><a href="#faq">Domande frequenti</a></li>
+    </ol>
+  </nav>
+
+  <main id="top">
+    <header>
+      <h1>Guida a MedAI</h1>
+      <p class="lead">Come raccogliere i tuoi referti di laboratorio, controllarne i valori e seguirli nel tempo.</p>
+      <p class="meta">Ultimo aggiornamento: 20 dicembre 2026 · App: <a href="https://med-ai-app-seven.vercel.app">med-ai-app-seven.vercel.app</a></p>
+    </header>
+
+    <section id="cose">
+      <h2>Cos'è MedAI</h2>
+      <p>MedAI è un archivio personale dei tuoi esami del sangue e di laboratorio. Carichi il PDF di un <strong>Referto</strong>, un'intelligenza artificiale ne legge i valori, tu li controlli e li salvi. Da lì puoi confrontare due referti, vedere come cambia un valore nel tempo e tenere tutto in un posto solo.</p>
+      <p>Qualche parola che incontrerai:</p>
+      <ul>
+        <li><strong>Referto</strong>: il PDF che ti dà il laboratorio, con la sua data.</li>
+        <li><strong>Esame</strong>: un gruppo di valori dentro il referto, per esempio "Emocromo" o "Assetto lipidico".</li>
+        <li><strong>Parametro</strong>: una singola misura, per esempio Emoglobina, con valore, unità e intervallo di riferimento.</li>
+      </ul>
+      <div class="warn">
+        <p><strong>MedAI non è un dispositivo medico e non fa diagnosi.</strong> I valori letti dall'AI possono contenere errori: fa sempre fede il referto originale. Per capire cosa significano i tuoi valori parlane con il tuo medico.</p>
+      </div>
+      <p>MedAI è una beta privata: si entra solo con un invito.</p>
+    </section>
+
+    <section id="account">
+      <h2>Creare l'account</h2>
+      <ol class="steps">
+        <li>Apri il link dell'<strong>Invito</strong> che hai ricevuto per email. Senza quel link la registrazione non è possibile.</li>
+        <li>Scegli nome utente e password (almeno 10 caratteri), oppure usa <span class="ui">Continua con Google</span> se è disponibile.</li>
+        <li>Leggi e accetta l'informativa privacy e i termini. Le caselle non sono preselezionate: il consenso al trattamento dei dati sanitari lo dai tu, esplicitamente.</li>
+        <li>Se ti registri con email e password, conferma l'indirizzo dal messaggio che ricevi.</li>
+      </ol>
+      <p>Se dimentichi la password usa <span class="ui">Password dimenticata</span> nella pagina di accesso: ricevi un link per sceglierne una nuova.</p>
+      <p>Quando l'informativa cambia in modo sostanziale, al primo accesso successivo ti viene chiesto di rileggerla e accettarla di nuovo.</p>
+    </section>
+
+    <section id="chiave">
+      <h2>Configurare l'AI (una volta sola)</h2>
+      <p>Per leggere i PDF MedAI usa un servizio di intelligenza artificiale che scegli tu, con una <strong>tua chiave API</strong>. In questo modo decidi tu a chi affidare i tuoi referti, e il costo (spesso nullo) resta tra te e il provider.</p>
+      <ol class="steps">
+        <li>Vai su <span class="ui">Profilo e AI</span>, sezione <span class="ui">Intelligenza artificiale</span>.</li>
+        <li>Scegli il provider: OpenAI, Google Gemini, OpenRouter (che offre anche modelli gratuiti) o Groq.</li>
+        <li>Crea una chiave API sul sito del provider, incollala e salva. Scegli il modello se l'app te lo chiede.</li>
+      </ol>
+      <div class="note">
+        <p>La chiave viene salvata cifrata e non viene più mostrata: il profilo indica solo che è impostata. Puoi sostituirla o eliminarla quando vuoi. Prima di usare un provider con dati sanitari, leggi le sue condizioni su conservazione dei dati e addestramento dei modelli.</p>
+      </div>
+    </section>
+
+    <section id="caricare">
+      <h2>Caricare un referto</h2>
+      <ol class="steps">
+        <li>Vai su <span class="ui">Referti</span> e premi <span class="ui">Carica referto</span>.</li>
+        <li>Trascina il PDF nella finestra o clicca per sceglierlo. Il file deve essere un PDF di al massimo 4 MB.</li>
+        <li>Conferma di aver letto l'avviso: i valori sono letti da un'AI e vanno controllati.</li>
+        <li>Attendi la <span class="ui">Lettura del referto in corso</span>: di solito qualche decina di secondi.</li>
+        <li><strong>Controlla i valori</strong> che compaiono: nome, valore, unità, intervallo di riferimento e data del referto. Correggi quello che non torna confrontandolo con il PDF.</li>
+        <li>Salva. Solo ora il referto entra nel tuo archivio.</li>
+      </ol>
+      <p>Un PDF caricato ma non salvato viene cancellato automaticamente dopo 24 ore. Ogni account può tenere fino a 300 referti (500 MB di PDF).</p>
+      <div class="note">
+        <p><strong>Consiglio:</strong> se puoi, carica il PDF originale del laboratorio, non una scansione o una foto. Sui PDF con testo digitale MedAI riesce a coprire i tuoi dati anagrafici prima di inviarli all'AI (vedi <a href="#privacy">Privacy</a>); su una scansione no.</p>
+      </div>
+    </section>
+
+    <section id="referti">
+      <h2>Consultare e correggere i referti</h2>
+      <p>La pagina <span class="ui">Referti</span> elenca tutti i tuoi referti con data, tipologia, numero di parametri e quanti sono fuori range. Puoi cercare per laboratorio o data e filtrare per tipologia. In alto c'è anche la ricerca rapida <span class="ui">Cerca nei referti</span>.</p>
+      <p>Apri un referto per vedere ogni esame con i suoi parametri. Una barra mostra dove cade il valore rispetto all'intervallo di riferimento del laboratorio, e i valori sotto o sopra il riferimento sono segnalati.</p>
+      <h3>Modificare</h3>
+      <p>Con <span class="ui">Modifica</span> puoi correggere valori, unità e intervalli, rinominare un esame, spostare un parametro in un altro esame o eliminarlo, e cambiare la data del referto. Le modifiche valgono solo dopo <span class="ui">Salva referto</span>.</p>
+      <h3>Eliminare</h3>
+      <p>L'icona del cestino elimina il referto, i suoi valori e il PDF. L'app chiede conferma perché l'operazione non si può annullare.</p>
+    </section>
+
+    <section id="confronto">
+      <h2>Confrontare due referti</h2>
+      <ol class="steps">
+        <li>In <span class="ui">Referti</span> seleziona due referti <strong>della stessa tipologia</strong> (per esempio due esami del sangue).</li>
+        <li>Apri il confronto: per ogni parametro vedi il valore di prima, quello recente, l'intervallo di riferimento e la variazione (aumento, diminuzione, stabile).</li>
+      </ol>
+      <p>Se un parametro compare in uno solo dei due referti viene indicato come "solo precedente" o "solo recente"; se le unità sono diverse e non convertibili, come "unità diverse". Dal confronto puoi creare al volo il grafico dell'andamento di un parametro.</p>
+      <p>MedAI riconduce allo stesso Parametro nomi diversi usati da laboratori diversi (per esempio "GOT" e "AST"). Quando il collegamento è stato fatto dall'AI lo vedi segnalato: controlla che sia giusto.</p>
+    </section>
+
+    <section id="grafici">
+      <h2>Seguire un valore nel tempo: i grafici</h2>
+      <ol class="steps">
+        <li>Vai su <span class="ui">Grafici</span> e premi <span class="ui">Nuovo grafico</span>.</li>
+        <li>Dai un titolo, scegli il tipo (linee, area, barre…) e cerca uno o più parametri, come Ferritina o Colesterolo.</li>
+        <li>Premi <span class="ui">Crea grafico</span>.</li>
+      </ol>
+      <p>Ogni parametro deve avere almeno due valori nei tuoi referti. La fascia colorata nel grafico indica l'intervallo di riferimento. I grafici restano salvati e puoi attivare <span class="ui">Mostra in panoramica</span> per vederne fino a tre nella pagina iniziale.</p>
+    </section>
+
+    <section id="panoramica">
+      <h2>La panoramica</h2>
+      <p>È la prima pagina dopo l'accesso. Riassume quanti referti hai, l'ultimo caricato, i valori fuori dall'intervallo di riferimento, i prossimi appuntamenti e i grafici in evidenza. Da qui raggiungi tutto il resto con la barra laterale, che puoi comprimere. In alto puoi passare dal tema chiaro a quello scuro.</p>
+    </section>
+
+    <section id="appuntamenti">
+      <h2>Appuntamenti <span class="badge">in arrivo</span></h2>
+      <p>Un promemoria per visite, esami e controlli: titolo, data, luogo e note. In <span class="ui">Appuntamenti</span> li vedi in programma o tutti, e puoi duplicarli o eliminarli.</p>
+      <p>Se colleghi Google Calendar dal profilo, puoi copiare un appuntamento nel tuo calendario con <span class="ui">Aggiungi a Google Calendar</span>. La copia va in un solo verso: le modifiche fatte su Calendar non tornano in MedAI, e le note restano solo in MedAI.</p>
+      <p class="meta">Questa funzione e l'accesso con Google vengono attivati gradualmente durante la beta: se non le vedi, non sono ancora disponibili.</p>
+    </section>
+
+    <section id="analisi">
+      <h2>Analisi AI di un referto <span class="badge">in arrivo</span></h2>
+      <p>Dalla pagina di un referto puoi chiedere una spiegazione in parole semplici: quali valori sono fuori dall'intervallo, come sono cambiati rispetto ai referti precedenti, e quali domande portare al medico.</p>
+      <p>Prima di ogni analisi confermi di aver capito che è un testo generato dall'AI e non una diagnosi. L'analisi resta salvata sul referto e puoi rigenerarla.</p>
+    </section>
+
+    <section id="parametri">
+      <h2>Parametri non riconosciuti</h2>
+      <p>Di solito MedAI riconosce da sola i parametri e li collega ai grafici. Se un nome non viene riconosciuto, quel valore resta nel referto ma non entra in confronti e grafici finché non viene collegato.</p>
+      <p>Se vuoi occupartene tu, in <span class="ui">Profilo e AI</span> attiva <span class="ui">Gestione manuale dei Parametri</span>. Comparirà <span class="ui">Collega a…</span> accanto ai valori non riconosciuti, per indicare a quale Parametro corrispondono. Puoi disattivarla quando vuoi: i collegamenti già fatti restano.</p>
+    </section>
+
+    <section id="dati">
+      <h2>I tuoi dati: scaricarli o cancellarli</h2>
+      <p>In <span class="ui">Profilo e AI</span>, sezione <span class="ui">I tuoi dati</span>:</p>
+      <ul>
+        <li><strong>Scarica i tuoi dati</strong>: ottieni un archivio ZIP con tutti i tuoi dati in formato JSON e i PDF originali.</li>
+        <li><strong>Elimina l'account</strong>: cancella subito account, referti, grafici, appuntamenti e PDF. Ti viene chiesta la password per conferma.</li>
+      </ul>
+      <p>Dopo la cancellazione i tuoi dati spariscono anche dai backup entro 30 giorni.</p>
+    </section>
+
+    <section id="privacy">
+      <h2>Privacy: le scelte fatte per proteggerti</h2>
+      <p>I referti sono dati sanitari, tra i più delicati che esistano. MedAI è stato progettato partendo da questa idea: raccogliere il minimo, tenerlo in Europa, cifrarlo e lasciarti il controllo. Ecco le scelte principali e perché sono state fatte.</p>
+
+      <div class="privacy-grid">
+        <div><strong>Solo tu vedi i tuoi dati</strong>Ogni referto, valore e grafico è legato al tuo account. Il server controlla la tua sessione a ogni richiesta e non mostra mai dati di un altro utente.</div>
+        <div><strong>Dati in Europa</strong>Database, archivio dei PDF, email e segnalazioni di errore stanno in data center dell'Unione europea.</div>
+        <div><strong>Cifratura</strong>Le comunicazioni viaggiano in HTTPS. La tua chiave AI e i PDF dei referti sono cifrati dall'app con AES-256, e anche i backup sono cifrati.</div>
+        <div><strong>Nessun tracciamento</strong>Niente pubblicità, niente analytics, niente cookie di profilazione: solo il cookie che ti tiene collegato.</div>
+      </div>
+
+      <h3>L'AI la scegli tu, con la tua chiave</h3>
+      <p>MedAI non ha un proprio fornitore di AI a cui mandare i referti di tutti. Usa quello che scegli tu, con la tua chiave (il cosiddetto <em>BYOK</em>, "porta la tua chiave"). Così sei tu a decidere a chi affidare i tuoi dati e con quali condizioni, e puoi preferire un provider che non conserva i dati né li usa per l'addestramento.</p>
+      <p>La chiave non arriva mai al tuo browser: è conservata cifrata e solo il server la decifra nel momento in cui deve leggere un referto. Dopo averla salvata non viene più mostrata.</p>
+
+      <h3>Il provider AI non riceve il tuo nome</h3>
+      <p>Prima di inviare un PDF all'AI, MedAI copre nel documento nome, codice fiscale, indirizzo, email e numeri di telefono. Non si tratta di un riquadro nero sopra il testo: quei caratteri vengono rimossi davvero dal file inviato. Restano la data di nascita e il sesso, che servono a leggere correttamente i valori.</p>
+      <div class="warn">
+        <p><strong>Limite da conoscere:</strong> questa copertura funziona sui PDF con testo digitale. Una scansione o una foto è solo un'immagine e parte così com'è, dati anagrafici compresi. Per questo conviene caricare il PDF originale del laboratorio.</p>
+      </div>
+      <p>Con la stessa chiave MedAI invia all'AI anche:</p>
+      <ul>
+        <li>i nomi e le unità dei parametri che non riconosce, per ricondurli a un nome comune: mai i valori e mai i tuoi dati anagrafici;</li>
+        <li>se chiedi un'Analisi AI, i valori di quel referto e dei precedenti con le date, il sesso e l'età in anni. Nome, data di nascita, codice fiscale e indirizzo non vengono inviati.</li>
+      </ul>
+      <p>Tieni presente che, anche senza nome, valori e date restano dati sanitari: sono <em>pseudonimizzati</em>, non anonimi. Il provider li tratta secondo le sue condizioni, nell'ambito del rapporto che hai con lui.</p>
+
+      <h3>Si conserva solo il necessario</h3>
+      <ul>
+        <li>Del paziente stampato sul referto MedAI tiene solo sesso e data di nascita, non nome né codice fiscale.</li>
+        <li>I PDF caricati e mai salvati si cancellano dopo 24 ore.</li>
+        <li>I backup durano al massimo 30 giorni, poi vengono sovrascritti.</li>
+        <li>I log e le segnalazioni di errore non contengono contenuti dei referti, valori, nomi o chiavi, e durano al massimo 30 giorni.</li>
+      </ul>
+
+      <h3>L'AI non decide al posto tuo</h3>
+      <p>Nessun valore viene salvato senza che tu lo abbia visto: dopo la lettura del PDF i valori ti vengono mostrati per la revisione. I collegamenti fatti dall'AI tra nomi di parametri sono segnalati, perché tu possa controllarli.</p>
+
+      <h3>Il controllo resta a te</h3>
+      <ul>
+        <li>Il consenso al trattamento dei dati sanitari è esplicito, con caselle non preselezionate, ed è registrato con la data e la versione dell'informativa.</li>
+        <li>Puoi scaricare tutti i tuoi dati in qualsiasi momento e cancellare l'account con un clic, senza dover scrivere a nessuno.</li>
+        <li>Google Calendar e l'accesso con Google sono facoltativi. Il permesso sul calendario viene chiesto solo se attivi la copia degli appuntamenti, e puoi revocarlo dalle impostazioni del tuo account Google.</li>
+        <li>L'accesso è solo su invito, con limiti ai tentativi di accesso per bloccare chi prova a indovinare la password.</li>
+      </ul>
+
+      <h3>A chi sono affidati i dati</h3>
+      <table>
+        <thead><tr><th>Fornitore</th><th>Cosa fa</th><th>Dove</th></tr></thead>
+        <tbody>
+          <tr><td>Vercel</td><td>Ospita l'applicazione web</td><td>UE (Francoforte)</td></tr>
+          <tr><td>Render</td><td>Servizio interno che legge i PDF</td><td>UE (Francoforte)</td></tr>
+          <tr><td>MongoDB Atlas</td><td>Database</td><td>UE (Francoforte)</td></tr>
+          <tr><td>Cloudflare R2</td><td>Archivio dei PDF e dei backup</td><td>Giurisdizione UE</td></tr>
+          <tr><td>Brevo</td><td>Email di servizio (inviti, conferme, reset password)</td><td>UE (Francia)</td></tr>
+          <tr><td>Sentry</td><td>Segnalazione di errori tecnici, senza dati sanitari</td><td>UE (Francoforte)</td></tr>
+        </tbody>
+      </table>
+      <p>A questi si aggiunge il provider AI che scegli tu, che può trovarsi fuori dall'UE. I dati non vengono venduti né ceduti a nessuno.</p>
+
+      <h3>Cosa MedAI non può fare</h3>
+      <p>Per mostrarti confronti e grafici, i valori devono essere leggibili dal server: chi gestisce il servizio tecnicamente potrebbe accedervi. È un limite noto, su cui si sta lavorando; non c'è ancora la verifica in due passaggi. Per tutti i dettagli legali, i tuoi diritti e come esercitarli, leggi l'<a href="https://med-ai-app-seven.vercel.app/privacy">informativa privacy</a> completa.</p>
+    </section>
+
+    <section id="faq">
+      <h2>Domande frequenti</h2>
+      <h3>Quanto costa?</h3>
+      <p>MedAI è gratuito. L'unico costo possibile è quello del provider AI che scegli; con OpenRouter e Google Gemini ci sono modelli gratuiti.</p>
+      <h3>L'AI ha letto un valore sbagliato. Che faccio?</h3>
+      <p>Apri il referto, premi <span class="ui">Modifica</span>, correggi e salva. Fa sempre fede il PDF originale.</p>
+      <h3>Il caricamento non parte o dà errore.</h3>
+      <p>Controlla di aver configurato una chiave AI valida nel profilo, che il file sia un PDF sotto i 4 MB e che il provider abbia ancora credito. Se il PDF è troppo pesante, comprimilo.</p>
+      <h3>Non riesco a confrontare due referti.</h3>
+      <p>Il confronto funziona solo tra referti della stessa tipologia.</p>
+      <h3>Non riesco a creare un grafico.</h3>
+      <p>Servono almeno due valori dello stesso parametro, quindi almeno due referti che lo contengano.</p>
+      <h3>Posso usarlo dal telefono?</h3>
+      <p>Sì, dal browser: la pagina si adatta allo schermo e la barra laterale diventa un menu.</p>
+    </section>
+
+    <footer>
+      MedAI non è un dispositivo medico e non fornisce diagnosi. Consulta sempre il tuo medico.
+    </footer>
+  </main>
+</div>
+</body>
+</html>
